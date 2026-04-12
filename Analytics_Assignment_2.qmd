@@ -1,0 +1,6 @@
+---
+title: "Analytics Assignment 2"
+author: "Kai Van Niekerk & Joshua Orelowitz"
+format: pdf
+editor: visual
+---
