@@ -1,0 +1,63 @@
+---
+title: "STA4026S Assignment 2: Neural Networks"
+author: "Kai Van Niekerk & Joshua Orelowitz"
+format: 
+  pdf:
+    geometry: "left=2cm,right=2cm,top=2cm,bottom=2cm"
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| label: setup
+#| include: false
+
+set.seed(2026)
+```
+
+## 1(a) Exploratory Data Analysis
+
+```{r 1a-eda, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Insert a full-sentence caption here."}
+
+```
+
+## 1(b) Softmax Activation Function Derivation
+
+## 1(c) Softmax Matrix Evaluation Function
+
+```{r 1c-softmax, echo=TRUE}
+
+```
+
+## 1(d) Standard Network Matrix Evaluation
+
+## 1(e) Input and Output Matrices Configuration
+
+```{r 1e-matrices, echo=TRUE}
+
+```
+
+## 1(f) Network Parameter Counting
+
+## 1(g) Forward Pass Implementation 
+
+```{r 1g-forward-pass, echo=TRUE}
+
+```
+
+## 1(h) Validation Analysis and Regularization
+
+```{r 1h-validation, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Insert a full-sentence caption here."}
+```
+
+## 1(i) Response Curves
+
+```{r 1i-response-curves, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Insert a full-sentence caption here."}
+
+```
+
+## 1(j) Interpretation and Nutrition Advice
+
+## 1(k) Empirical Advantage of the Split-Brain Network
