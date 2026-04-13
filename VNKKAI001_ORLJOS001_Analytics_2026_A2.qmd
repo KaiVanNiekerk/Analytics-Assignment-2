@@ -14,14 +14,47 @@ execute:
 #| label: setup
 #| include: false
 
+library(ggplot2)
 set.seed(2026)
 ```
 
 ## 1(a) Exploratory Data Analysis
 
-```{r 1a-eda, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Insert a full-sentence caption here."}
+```{r fig-1a-eda, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Boxplots and a grouped bar chart illustrating the overlapping distributions of demographic and nutritional features across runners who hit the wall ('Bombed') versus those who successfully maintained their pace ('Safe')."}
 
+df = read.table("HittingTheWall_2026.txt", header = TRUE)
+
+#factored and added neater labels when appearing on plots 
+df$Bombed = factor(df$Bombed, levels = c("FALSE", "TRUE"), labels = c("Safe", "Bombed"))
+df$Sex = factor(df$Sex, levels = c(0, 1), labels = c("Female", "Male"))
+
+#grid setup and its margins 
+par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
+
+#boxplots for each of our continuous variables 
+boxplot(AveSpeed ~ Bombed, data = df, col = c("steelblue", "red"),
+        main = "Speed by Outcome", ylab = "Speed (km/h)", xlab = "")
+
+boxplot(Fluid ~ Bombed, data = df, col = c("steelblue", "red"),
+        main = "Fluid by Outcome", ylab = "Fluid (L/h)", xlab = "")
+
+boxplot(Carbs ~ Bombed, data = df, col = c("steelblue", "red"),
+        main = "Carbs by Outcome", ylab = "Carbs (g/h)", xlab = "")
+
+#tabled counts of sex and related outcomes for our barplot 
+sex_outcome_counts = table(df$Bombed, df$Sex)
+barplot(sex_outcome_counts, beside = TRUE, col = c("steelblue", "red"),
+        main = "Outcome by Sex", xlab = "", ylab = "Frequency")
+
+#need to reset for future plots 
+par(mfrow = c(1, 1))
 ```
+
+As seen in @fig-1a-eda, there is significant overlap between the explanatory variables and the runner outcomes, suggesting a highly complex, non-linear decision boundary.
+
+Analyzing the variables individually, average speed displays almost identical interquartile ranges and medians across both classes, implying it is a poor standalone indicator of whether a runner will hit the wall. While fluid and carbohydrate intake show a visible trend—where better-fueled and hydrated runners are less likely to bomb—substantial overlap remains in their interquartile ranges, confirming these features are also not linearly separable. Finally, when considering a runner's sex, there is no definitive boundary that dictates an outcome. However, there is a notably larger proportion of males who bomb compared to those who do not, even though both sexes experience a high frequency of negative outcomes.
+
+Ultimately, because no individual variable provides a clear linear separation, utilizing non-linear machinery such as a neural network is appropriate and necessary for this problem.
 
 ## 1(b) Softmax Activation Function Derivation
 
