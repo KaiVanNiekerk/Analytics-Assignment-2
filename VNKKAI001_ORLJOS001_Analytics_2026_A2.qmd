@@ -58,6 +58,18 @@ Ultimately, because no individual variable provides a clear linear separation, u
 
 ## 1(b) Softmax Activation Function Derivation
 
+To demonstrate that Equation 1 is equivalent to Equation 2, we can multiply both the numerator and the denominator of Equation 1 by $exp(-z^*)$, where $z^* = \max\{z_1, z_2, ..., z_q\}$:
+
+$$ \sigma(z_j) = \frac{exp(z_j) \cdot exp(-z^*)}{\left( \sum_{i=1}^{q}exp(z_i) \right) \cdot exp(-z^*)} $$
+
+Using the exponent rule $exp(a) \cdot exp(b) = exp(a+b)$, we can distribute $exp(-z^*)$ into the numerator and the summation in the denominator:
+
+$$ \sigma(z_j) = \frac{exp(z_j - z^*)}{\sum_{i=1}^{q}exp(z_i - z^*)} $$
+
+Thus, the two equations are mathematically identical.
+
+While mathematically identical, Equation 2 is the preferred function to evaluate in practice because it prevents floating-point overflow and thus ensures numerical stability. Because the exponential function grows extremely fast, evaluating large raw values of $z_j​$ will exceed a computer's memory limits and result in overflow errors. The work-around is to subtract the maximum value $(z^*)$ from all inputs. This shift forces the largest exponent to become exactly $e^0=1$ and turns all other inputs into negative values, effectively bounding the exponentiated terms between 0 and 1 and guaranteeing safe computation.
+
 ## 1(c) Softmax Matrix Evaluation Function
 
 ```{r 1c-softmax, echo=TRUE}
