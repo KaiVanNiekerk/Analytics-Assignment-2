@@ -28,7 +28,14 @@ set.seed(2026)
 ## 1(c) Softmax Matrix Evaluation Function
 
 ```{r 1c-softmax, echo=TRUE}
-
+softmax <- function(Z){
+  # Find Z - Zstar
+  ZminusMax = apply(Z, 2, function(col) col - max(col))
+  # e^(Z - Zstar)
+  E = exp(ZminusMax)
+  # e^(Z - Zstar) / (sum(e^(Z- Zstar)))
+  ans = apply(E, 2)
+}
 ```
 
 ## 1(d) Standard Network Matrix Evaluation
