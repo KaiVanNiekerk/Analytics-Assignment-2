@@ -73,10 +73,60 @@ While mathematically identical, Equation 2 is the preferred function to evaluate
 ## 1(c) Softmax Matrix Evaluation Function
 
 ```{r 1c-softmax, echo=TRUE}
-
+softmax <- function(Z){
+  # Find Z - Zstar
+  ZminusMax = apply(Z, 2, function(col) col - max(col))
+  # e^(Z - Zstar)
+  E = exp(ZminusMax)
+  # e^(Z - Zstar) / (sum(e^(Z- Zstar)))
+  ans = apply(E, 2, function(col) col / sum(col))
+  return(ans)
+}
 ```
 
 ## 1(d) Standard Network Matrix Evaluation
+
+First we denote $$
+\begin{aligned}
+X^u &= \text{input matrix for hemisphere u} \\
+X^v &= \text{input matrix for hemisphere v} \\
+Y &= \text{response matrix} \\
+W_i^j &= \text{weight matrix for the } i\text{-th hidden layer of the } j\text{-hemisphere} \\
+b_i^j &= \text{bias for the } i\text{-th hidden layer of the } j\text{-hemisphere}
+\end{aligned}
+$$ where $i = 1, 2$ and $j \in \{u, v\}$.
+
+We also note that in the first hidden layer there are m nodes and in the second there is only 1 for both hemispheres. Additionally we have used tanh as the hidden activation here as stipulated by part g of this assignment.
+
+Now we stack the two input matrices row-wise, resulting in a $(p^u + p^v) \times N$ matrix,
+
+$$
+X = \begin{bmatrix} X^u \\ X^v \end{bmatrix}
+$$
+
+In order to write this in a standard format for a Neural Network and ensure the two hemispheres stay independent we define a block diagonal matrix $W_1$ as a $2m \times (p^u + p^v)$ matrix and $b_1$ as a $2m \times 1$ vector where,\
+$$
+W_1 = \begin{bmatrix} W_1^u & \mathbf{0} \\ \mathbf{0} & W_1^v \end{bmatrix}, \qquad b_1 = \begin{bmatrix} b_1^u \\ b_1^v \end{bmatrix}
+$$
+
+We can now show the first hidden layer activation $A_1$ is a $2m \times N$ matrix,
+
+$$
+A_1 = \tanh\!\left(W_1 X + b_1 \mathbf{1}^\top\right)
+$$
+Applying the same block-diagonal construction to the second hidden layer, where $W_2$ is $2 \times 2m$ and $b_2$ is $2 \times 1$,
+
+$$
+W_2 = \begin{bmatrix} W_2^u & \mathbf{0} \\ \mathbf{0} & W_2^v \end{bmatrix}, \qquad b_2 = \begin{bmatrix} b_2^u \\ b_2^v \end{bmatrix}
+$$
+
+The second hidden layer activation is then a $2 \times N$ matrix,
+
+$$
+A_2 = \tanh\!\left(W_2 A_1 + b_2 \mathbf{1}^\top\right)
+$$
+
+The fact that we can display the split brain neural network with the normal neural network equations shows that the split brain $(2m,\ 2)$ network can be evaluated as a standard $(2m, \ 2)$ network in which $W_1$ and $W_2$ have 0 in the off diagonals and the hemisphere weights on the diagonals. This enforces hemisphere independence as $X^u$ will only see $W_1^u$ and $W_2^u$, while $X^v$ will only see $W_1^v$ and $W_2^v$.
 
 ## 1(e) Input and Output Matrices Configuration
 
