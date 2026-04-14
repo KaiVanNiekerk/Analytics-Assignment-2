@@ -25,7 +25,8 @@ set.seed(2026)
 df = read.table("HittingTheWall_2026.txt", header = TRUE)
 
 #factored and added neater labels when appearing on plots 
-df$Bombed = factor(df$Bombed, levels = c("FALSE", "TRUE"), labels = c("Safe", "Bombed"))
+df$Bombed = factor(df$Bombed, levels = c("FALSE", "TRUE"))
+                   #, labels = c("Safe", "Bombed"))
 df$Sex = factor(df$Sex, levels = c(0, 1), labels = c("Female", "Male"))
 
 #grid setup and its margins 
@@ -131,6 +132,18 @@ The fact that we can display the split brain neural network with the normal neur
 
 ```{r 1e-matrices, echo=TRUE}
 
+# Input matrices
+Xu = t(as.matrix(df[, c("Sex", "AveSpeed")])) # 2 x N
+Xv = t(as.matrix(df[, c("Carbs", "Fluid")])) # 2 x N
+
+# Output matrix (2 x N)
+Y = rbind(
+  as.numeric(df$Bombed == T), # bombed
+  as.numeric(df$Bombed == F) # Did not bomb
+)
+# View(Xu)
+# View(Xv)
+# View(Y)
 ```
 
 ## 1(f) Network Parameter Counting
