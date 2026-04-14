@@ -147,7 +147,7 @@ Y = rbind(
 
 ## 1(f) Network Parameter Counting
 
-For the split-brain-$(2m, 2)$-network, the total number of weights is calculated as $W_{\text{total}} = m(p_u + p_v + 2) + 2q$, while the total number of biases is $B_{\text{total}} = 2m + 2 + q$. Evaluating these expressions for the present dataset, where $p_u = 2$ (\texttt{AveSpeed}, \texttt{Sex}), $p_v = 2$ (\texttt{Fluid}, \texttt{Carbs}), $q = 2$ outputs, and $m = 4$ nodes, we find: $$
+For the split-brain-$(2m, 2)$-network, the total number of weights is calculated as $W_{\text{total}} = m(p_u + p_v + 2) + 2q$, while the total number of biases is $B_{\text{total}} = 2m + 2 + q$. Evaluating these expressions for the present dataset, where $p_u = 2$ (`AveSpeed`, `Sex`), $p_v = 2$ (`Fluid`, `Carbs`), $q = 2$ outputs, and $m = 4$ nodes, we find: $$
 \begin{aligned}
     W &= 4(2 + 2 + 2) + 2(2) = 28 \\
     B &= 2(4) + 2 + 2 = 12
