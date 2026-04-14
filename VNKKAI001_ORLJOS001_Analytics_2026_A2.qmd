@@ -52,7 +52,7 @@ par(mfrow = c(1, 1))
 
 As seen in @fig-1a-eda, there is significant overlap between the explanatory variables and the runner outcomes, suggesting a highly complex, non-linear decision boundary.
 
-Analyzing the variables individually, average speed displays almost identical interquartile ranges and medians across both classes, implying it is a poor standalone indicator of whether a runner will hit the wall. While fluid and carbohydrate intake show a visible trend—where better-fueled and hydrated runners are less likely to bomb—substantial overlap remains in their interquartile ranges, confirming these features are also not linearly separable. Finally, when considering a runner's sex, there is no definitive boundary that dictates an outcome. However, there is a notably larger proportion of males who bomb compared to those who do not, even though both sexes experience a high frequency of negative outcomes.
+Analyzing the variables individually, average speed displays almost identical interquartile ranges and medians across both classes, implying it is a poor standalone indicator of whether a runner will hit the wall. While fluid and carbohydrate intake show a visible trend, where better-fueled and hydrated runners are less likely to bomb, substantial overlap remains in their interquartile ranges, confirming these features are also not linearly separable. Finally, when considering a runner's sex, there is no definitive boundary that dictates an outcome. However, there is a notably larger proportion of males who bomb compared to those who do not, even though both sexes experience a high frequency of negative outcomes.
 
 Ultimately, because no individual variable provides a clear linear separation, utilizing non-linear machinery such as a neural network is appropriate and necessary for this problem.
 
@@ -113,8 +113,7 @@ We can now show the first hidden layer activation $A_1$ is a $2m \times N$ matri
 
 $$
 A_1 = \tanh\!\left(W_1 X + b_1 \mathbf{1}^\top\right)
-$$
-Applying the same block-diagonal construction to the second hidden layer, where $W_2$ is $2 \times 2m$ and $b_2$ is $2 \times 1$,
+$$ Applying the same block-diagonal construction to the second hidden layer, where $W_2$ is $2 \times 2m$ and $b_2$ is $2 \times 1$,
 
 $$
 W_2 = \begin{bmatrix} W_2^u & \mathbf{0} \\ \mathbf{0} & W_2^v \end{bmatrix}, \qquad b_2 = \begin{bmatrix} b_2^u \\ b_2^v \end{bmatrix}
@@ -136,10 +135,12 @@ The fact that we can display the split brain neural network with the normal neur
 
 ## 1(f) Network Parameter Counting
 
-For the split-brain-$(2m, 2)$-network, the total number of weights is calculated as $W_{\text{total}} = m(p_u + p_v + 2) + 2q$, while the total number of biases is $B_{\text{total}} = 2m + 2 + q$. Evaluating these expressions for the present dataset, where $p_u = 2$ (\texttt{AveSpeed}, \texttt{Sex}), $p_v = 2$ (\texttt{Fluid}, \texttt{Carbs}), $q = 2$ outputs, and $m = 4$ nodes, we find: \begin{align*}
+For the split-brain-$(2m, 2)$-network, the total number of weights is calculated as $W_{\text{total}} = m(p_u + p_v + 2) + 2q$, while the total number of biases is $B_{\text{total}} = 2m + 2 + q$. Evaluating these expressions for the present dataset, where $p_u = 2$ (\texttt{AveSpeed}, \texttt{Sex}), $p_v = 2$ (\texttt{Fluid}, \texttt{Carbs}), $q = 2$ outputs, and $m = 4$ nodes, we find: \begin{equation*}
+\begin{aligned}
     W &= 4(2 + 2 + 2) + 2(2) = 28 \\
     B &= 2(4) + 2 + 2 = 12
-\end{align*} Therefore, the network contains a total of 40 trainable parameters (28 weights and 12 biases).
+\end{aligned}
+\end{equation*} Therefore, the network contains a total of 40 trainable parameters (28 weights and 12 biases).
 
 ## 1(g) Forward Pass Implementation 
 
