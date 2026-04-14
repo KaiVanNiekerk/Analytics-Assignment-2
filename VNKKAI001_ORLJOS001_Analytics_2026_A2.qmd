@@ -141,9 +141,9 @@ Y = rbind(
   as.numeric(df$Bombed == T), # bombed
   as.numeric(df$Bombed == F) # Did not bomb
 )
-View(Xu)
-View(Xv)
-View(Y)
+# View(Xu)
+# View(Xv)
+# View(Y)
 ```
 
 ## 1(f) Network Parameter Counting
