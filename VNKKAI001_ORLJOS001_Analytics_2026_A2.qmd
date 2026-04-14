@@ -26,7 +26,6 @@ df = read.table("HittingTheWall_2026.txt", header = TRUE)
 
 #factored and added neater labels when appearing on plots 
 df$Bombed = factor(df$Bombed, levels = c("FALSE", "TRUE"))
-                   #, labels = c("Safe", "Bombed"))
 df$Sex = factor(df$Sex, levels = c(0, 1), labels = c("Female", "Male"))
 
 #grid setup and its margins 
@@ -34,13 +33,13 @@ par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
 
 #boxplots for each of our continuous variables 
 boxplot(AveSpeed ~ Bombed, data = df, col = c("steelblue", "red"),
-        main = "Speed by Outcome", ylab = "Speed (km/h)", xlab = "")
+        main = "Speed by Outcome", ylab = "Speed (km/h)", xlab = "", names = c("Safe", "Bombed"))
 
 boxplot(Fluid ~ Bombed, data = df, col = c("steelblue", "red"),
-        main = "Fluid by Outcome", ylab = "Fluid (L/h)", xlab = "")
+        main = "Fluid by Outcome", ylab = "Fluid (L/h)", xlab = "", names = c("Safe", "Bombed"))
 
 boxplot(Carbs ~ Bombed, data = df, col = c("steelblue", "red"),
-        main = "Carbs by Outcome", ylab = "Carbs (g/h)", xlab = "")
+        main = "Carbs by Outcome", ylab = "Carbs (g/h)", xlab = "", names = c("Safe", "Bombed"))
 
 #tabled counts of sex and related outcomes for our barplot 
 sex_outcome_counts = table(df$Bombed, df$Sex)
