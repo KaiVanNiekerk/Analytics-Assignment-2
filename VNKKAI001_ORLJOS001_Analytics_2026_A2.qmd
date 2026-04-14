@@ -21,6 +21,7 @@ set.seed(2026)
 ## 1(a) Exploratory Data Analysis
 
 ```{r fig-1a-eda, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Boxplots and a grouped bar chart illustrating the overlapping distributions of demographic and nutritional features across runners who hit the wall ('Bombed') versus those who successfully maintained their pace ('Safe')."}
+
 df = read.table("HittingTheWall_2026.txt", header = TRUE)
 
 #factored and added neater labels when appearing on plots 
@@ -72,6 +73,7 @@ While mathematically identical, Equation 2 is the preferred function to evaluate
 ## 1(c) Softmax Matrix Evaluation Function
 
 ```{r 1c-softmax, echo=TRUE}
+
 softmax <- function(Z){
   # Find Z - Zstar
   ZminusMax = apply(Z, 2, function(col) col - max(col))
@@ -129,14 +131,15 @@ The fact that we can display the split brain neural network with the normal neur
 ## 1(e) Input and Output Matrices Configuration
 
 ```{r 1e-matrices, echo=TRUE}
+
 # Input matrices
 Xu = t(as.matrix(df[, c("Sex", "AveSpeed")])) # 2 x N
 Xv = t(as.matrix(df[, c("Carbs", "Fluid")])) # 2 x N
 
 # Output matrix (2 x N)
 Y = rbind(
-  as.numeric(df$Bombed == T), # bombed
-  as.numeric(df$Bombed == F) # Did not bomb
+  as.numeric(df$Bombed == TRUE), # bombed
+  as.numeric(df$Bombed == FALSE) # Did not bomb
 )
 ```
 
@@ -153,7 +156,74 @@ $$ Therefore, the network contains a total of 40 trainable parameters (28 weight
 
 ```{r 1g-forward-pass, echo=TRUE}
 
-
+forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
+  
+  pu = nrow(Xu) # number of demographic inps
+  pv = nrow(Xv) #number of nutritional inps
+  N = ncol(Xu) #total number of runners 
+  q = 2 #number of output classes 
+  idx = 1 #to iterate through our flattened vector theta 
+  
+  #we evaluate each hemisphere separately as explicitly constructing the block-diagonal matrices from Q(d) would be computationally wasteful
+  #hidden layer 1 for hemisphere u (m nodes, pu inps)
+  W1u = matrix(theta[idx:(idx + m*pu - 1)], nrow = m, ncol = pu)
+  idx = idx + m*pu #pushes the index value forward 
+  b1u = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)    
+  idx = idx + m
+  
+  #hidden layer 2 (1 node, m inps)
+  W2u = matrix(theta[idx:(idx + 1*m - 1)], nrow = 1, ncol = m)
+  idx = idx + 1*m
+  b2u = matrix(theta[idx:(idx + 1 - 1)], nrow = 1, ncol = 1)
+  idx = idx + 1
+  
+  #hidden layer 1 for hemisphere v (m nodes, pv inps)
+  W1v = matrix(theta[idx:(idx + m*pv - 1)], nrow = m, ncol = pv)
+  idx = idx + m*pv
+  b1v = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)
+  idx = idx + m
+  
+  #hidden layer 2 (1 node, m inps)
+  W2v = matrix(theta[idx:(idx + 1*m - 1)], nrow = 1, ncol = m)
+  idx = idx + 1*m
+  b2v = matrix(theta[idx:(idx + 1 - 1)], nrow = 1, ncol = 1)
+  idx = idx + 1
+  
+  #output layer (q nodes, 2 inps)
+  W3 = matrix(theta[idx:(idx + q*2 - 1)], nrow = q, ncol = 2)
+  idx = idx + q*2
+  b3 = matrix(theta[idx:(idx + q - 1)], nrow = q, ncol = 1)
+  
+  #our forward pass eval for both hemispheres for layer 1, as.vector for efficiency over use of vector of ones 
+  A1u = tanh(W1u %*% Xu + as.vector(b1u))
+  A1v = tanh(W1v %*% Xv + as.vector(b1v))
+  
+  A2u = tanh(W2u %*% A1u + as.vector(b2u))
+  A2v = tanh(W2v %*% A1v + as.vector(b2v))
+  
+  #combining our results from layer 2's activation outputs 
+  A2 = rbind(A2u, A2v)
+  
+  #output eval using our softmax implementation
+  Z3 = W3 %*% A2 + as.vector(b3)
+  P = softmax(Z3)
+  
+  #only used if needed for our response curve plots 
+  if (return_probs) {
+    return(P) 
+  }
+  
+  #calc the avg CEL for all runners, 1e-15 added to prevent log(0) errors 
+  cross_entropy = -sum(Y * log(P + 1e-15)) / N
+  
+  #L2 norm implementation to constrain all our weights 
+  L2_penalty = sum(W1u^2) + sum(W1v^2) + sum(W2u^2) + sum(W2v^2) + sum(W3^2)
+  
+  #the combined objective function with the L2 constraint, set nu to 0 for cv 
+  obj_func = cross_entropy + (nu / N) * L2_penalty
+  
+  return(obj_func)
+}
 ```
 
 ## 1(h) Validation Analysis and Regularization
