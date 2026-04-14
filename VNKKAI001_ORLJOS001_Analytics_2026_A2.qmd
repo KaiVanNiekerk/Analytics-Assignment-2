@@ -21,7 +21,6 @@ set.seed(2026)
 ## 1(a) Exploratory Data Analysis
 
 ```{r fig-1a-eda, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Boxplots and a grouped bar chart illustrating the overlapping distributions of demographic and nutritional features across runners who hit the wall ('Bombed') versus those who successfully maintained their pace ('Safe')."}
-
 df = read.table("HittingTheWall_2026.txt", header = TRUE)
 
 #factored and added neater labels when appearing on plots 
@@ -130,7 +129,6 @@ The fact that we can display the split brain neural network with the normal neur
 ## 1(e) Input and Output Matrices Configuration
 
 ```{r 1e-matrices, echo=TRUE}
-
 # Input matrices
 Xu = t(as.matrix(df[, c("Sex", "AveSpeed")])) # 2 x N
 Xv = t(as.matrix(df[, c("Carbs", "Fluid")])) # 2 x N
@@ -140,9 +138,6 @@ Y = rbind(
   as.numeric(df$Bombed == T), # bombed
   as.numeric(df$Bombed == F) # Did not bomb
 )
-# View(Xu)
-# View(Xv)
-# View(Y)
 ```
 
 ## 1(f) Network Parameter Counting
