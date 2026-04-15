@@ -212,7 +212,7 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
 
 ## 1(h) Validation Analysis and Regularization
 
-```{r 1h-validation, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Insert a full-sentence caption here."}
+```{r 1h-validation, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Validation error against regularisation parameter $\\nu$ across 20 candidate values on a log scale, where the red point and dashed line indicate the optimal $\\nu$ selected by minimising validation error."}
 # No k-fold cross validation?
 set.seed(2026)
 if (!file.exists("validation_results.RData")) {
