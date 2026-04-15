@@ -10,10 +10,11 @@ execute:
   message: false
 ---
 
-```{r setup}
+```{r setup, warning=FALSE}
 #| label: setup
 #| include: false
 
+library(colorspace)
 library(ggplot2)
 set.seed(2026)
 ```
@@ -265,8 +266,58 @@ res_final = nlm(function(theta) forward_pass(theta, Xu_train, Xv_train, Y_train,
 
 ## 1(i) Response Curves
 
-```{r 1i-response-curves, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Insert a full-sentence caption here."}
+```{r 1i-response-curves, echo=TRUE, fig.width=10, fig.height=5, fig.cap="Response curves indicating the predicted probability of bombing across different levels of Fluid and Carbohydrate intake, with an AveSpeed of 12km/h. Hot pink indicates a high probability of bombing, while cyan indicates a low probability."}
 
+color.gradient = function(x, colors=c('cyan2','black','hotpink'), colsteps=50){
+  colpal = colorRampPalette(colors)
+  return(colpal(colsteps)[findInterval(x, seq(min(x), max(x), length=colsteps))])
+}
+#setting up the grid
+M = 100
+carbs_seq = seq(min(df$Carbs), max(df$Carbs), length.out = M)
+fluid_seq = seq(min(df$Fluid), max(df$Fluid), length.out = M)
+#creating the actual grid 
+grid_carbs = rep(carbs_seq, M)
+grid_fluid = rep(fluid_seq, each = M)
+#the speed the runner is aiming to maintain 
+target_speed = 12
+#creating dummy matrix for hemisphere v for both sexes 
+Xv_dummy = rbind(
+  Carbs = grid_carbs,
+  Fluid = grid_fluid
+)
+#creating dummy matrix for hemisphere u (female)
+Xu_female = rbind(
+  Sex = rep(0, M^2),
+  AveSpeed = rep(target_speed, M^2)
+)
+#creating dummy matrix for hemisphere u (male)
+Xu_male = rbind(
+  Sex = rep(1, M^2),
+  AveSpeed = rep(target_speed, M^2)
+)
+#we need to get our predicted response for both male and female runners 
+p_female = forward_pass(theta = res_final$estimate, Xu = Xu_female, Xv = Xv_dummy,
+                        m = 4, nu = 0, return_probs = TRUE)
+p_male = forward_pass(theta = res_final$estimate, Xu = Xu_male, Xv = Xv_dummy,
+                        m = 4, nu = 0, return_probs = TRUE)
+#need to extract the pr of bombing for both males and females 
+prob_bomb_female = p_female[1, ]
+prob_bomb_male   = p_male[1, ]
+#side by side plot formatting 
+par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+#female response curve
+plot(grid_fluid ~ grid_carbs, pch = 16, cex = 0.5,
+     col = color.gradient(prob_bomb_female),
+     main = "Probability of bombing (Female).",
+     xlab = "Carbs (g/h)", ylab = "Fluid (L/h)")
+#male response curve 
+plot(grid_fluid ~ grid_carbs, pch = 16, cex = 0.5,
+     col = color.gradient(prob_bomb_male),
+     main = "Probability of bombing (Male).",
+     xlab = "Carbs (g/h)", ylab = "Fluid (L/h)")
+#reset plot format specifiers 
+par(mfrow = c(1, 1))
 ```
 
 ## 1(j) Interpretation and Nutrition Advice
