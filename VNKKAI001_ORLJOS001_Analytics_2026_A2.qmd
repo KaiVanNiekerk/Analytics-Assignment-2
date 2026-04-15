@@ -24,8 +24,8 @@ set.seed(2026)
 
 df = read.table("HittingTheWall_2026.txt", header = TRUE)
 #factored and added neater labels when appearing on plots 
-df$Bombed = factor(df$Bombed, levels = c("FALSE", "TRUE"))
-df$Sex = factor(df$Sex, levels = c(0, 1), labels = c("Female", "Male"))
+df$Bombed = factor(df$Bombed)
+df$Sex = factor(df$Sex, levels = c(0, 1))
 #grid setup and its margins 
 par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
 #boxplots for each of our continuous variables 
@@ -43,7 +43,8 @@ boxplot(Carbs ~ Bombed, data = df, col = c("steelblue", "red"),
 #tabled counts of sex and related outcomes for our barplot 
 sex_outcome_counts = table(df$Bombed, df$Sex)
 barplot(sex_outcome_counts, beside = TRUE, col = c("steelblue", "red"),
-        main = "Outcome by sex.", xlab = "", ylab = "Frequency")
+        main = "Outcome by sex.", xlab = "", 
+        ylab = "Frequency", names.arg = c("Female", "Male"))
 #need to reset for future plots 
 par(mfrow = c(1, 1))
 ```
@@ -135,8 +136,8 @@ Xu = t(as.matrix(df[, c("Sex", "AveSpeed")])) # 2 x N
 Xv = t(as.matrix(df[, c("Carbs", "Fluid")])) # 2 x N
 # Output matrix (2 x N)
 Y = rbind(
-  as.numeric(df$Bombed == "TRUE"), # bombed
-  as.numeric(df$Bombed == "FALSE") # Did not bomb
+  as.numeric(df$Bombed == TRUE), # bombed
+  as.numeric(df$Bombed == FALSE) # Did not bomb
 )
 ```
 
