@@ -15,7 +15,6 @@ execute:
 #| include: false
 
 library(colorspace)
-library(ggplot2)
 set.seed(2026)
 ```
 
@@ -212,6 +211,8 @@ n_val = 20 # number of nus to try
 nu_seq = exp(seq(-5,3,length = n_val))
 
 valid_err = numeric(n_val) # Storage
+m = 4 # given
+num_params = 40 # proven in f
 if (!file.exists("validation_results.RData")) {
   #Validation analysis
   for(v in 1:n_val){
@@ -255,6 +256,7 @@ res_final = nlm(function(theta)
 ## 1(i) Response Curves
 
 ```{r 1i-response-curves, echo=TRUE, fig.width=10, fig.height=5, fig.cap="Response curves indicating the predicted probability of bombing across different levels of Fluid and Carbohydrate intake, with an AveSpeed of 12km/h. Hot pink indicates a high probability of bombing, while cyan indicates a low probability."}
+
 color.gradient = function(x, colors=c('cyan2','black','hotpink'), colsteps=50){
   colpal = colorRampPalette(colors)
   return(colpal(colsteps)[findInterval(x, seq(min(x), max(x), length=colsteps))])
