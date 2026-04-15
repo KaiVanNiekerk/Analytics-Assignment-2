@@ -196,7 +196,7 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
 
 ## 1(h) Validation Analysis and Regularization
 
-```{r 1h-validation, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Validation error against regularisation parameter $\\nu$ across 20 candidate values on a log scale, where the red point and dashed line indicate the optimal $\\nu$ selected by minimising validation error."}
+```{r 1h-validation, echo=TRUE, fig.width=4, fig.height=4, fig.show='hold', fig.cap="Validation error against regularisation parameter $\\nu$ across 20 candidate values on a log scale, where the red point and dashed line indicate the optimal $\\nu$ selected by minimising validation error."}
 # No k-fold cross validation?
 set.seed(2026)
 N = ncol(Xu) #total number of runners
@@ -216,7 +216,8 @@ if (!file.exists("validation_results.RData")) {
     theta_init = runif(num_params, -1, 1)
     # Train model
     res = nlm(function(theta) 
-      forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_seq[v]), theta_init, iterlim = 1000)
+      forward_pass(theta, Xu_train, Xv_train, Y_train, 
+                   m = m, nu = nu_seq[v]), theta_init, iterlim = 1000)
     #Validate model
     #Note nu = 0 is used to ensure no regularisation is used
     valid_err[v] = forward_pass(res$estimate, Xu_val, 
@@ -235,9 +236,7 @@ plot(valid_err ~ nu_seq,type = "b", log = "x", pch  = 16, cex = 0.8,
 # To show optimal choice
 abline(v = nu_chosen, lty = 2, col = "red")
 points(nu_chosen, min(valid_err), pch = 16, col = "red", cex = 1.2)
-```
 
-```{r, echo = TRUE, warning = FALSE, message = FALSE}
 # Refit on full training data with chosen nu
 # Should I now fit on all of the data? As it has already seen validation set?
 set.seed(2026)
@@ -249,7 +248,7 @@ res_final = nlm(function(theta)
 
 ## 1(i) Response Curves
 
-```{r 1i-response-curves, echo=TRUE, fig.width=10, fig.height=5, fig.cap="Response curves indicating the predicted probability of bombing across different levels of Fluid and Carbohydrate intake, with an AveSpeed of 12km/h. Hot pink indicates a high probability of bombing, while cyan indicates a low probability."}
+```{r 1i-response-curves, echo=TRUE, fig.width=8, fig.height=4, fig.show='hold', fig.cap="Response curves indicating the predicted probability of bombing across different levels of Fluid and Carbohydrate intake, with an AveSpeed of 12km/h. Hot pink indicates a high probability of bombing, while cyan indicates a low probability."}
 
 color.gradient = function(x, colors=c('cyan2','black','hotpink'), colsteps=50){
   colpal = colorRampPalette(colors)
