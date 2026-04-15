@@ -229,6 +229,54 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
 ## 1(h) Validation Analysis and Regularization
 
 ```{r 1h-validation, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Insert a full-sentence caption here."}
+# No k-fold cross validation?
+set.seed(2026)
+N = ncol(Xu) #total number of runners
+train_idx = sample(1:N, 0.8*N) # ensures random
+valid_idx = (1:N)[-train_idx] # 1 to N exlcuding training
+##training data on left of ; validation on right
+Xu_train = Xu[, train_idx]; Xu_val = Xu[, valid_idx]
+Xv_train = Xv[, train_idx]; Xv_val = Xv[, valid_idx]
+Y_train = Y[, train_idx]; Y_val = Y[, valid_idx]
+
+n_val = 20 # number of nus to try
+nu_seq = exp(seq(-5,3,length = n_val))
+
+valid_err = as.numeric(n_val) # Storage
+m = 4 # given
+num_params = 40 # proven in f
+
+#Validation analysis
+for(v in 1:n_val){
+  theta_init = runif(num_params, -1, 1)
+  # Train model
+  res = nlm(function(theta) forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_seq[v]), theta_init, iterlim = 1000)
+  #Validate model
+  #Note nu = 0 is used to ensure no regularisation is used
+  valid_err[v] = forward_pass(res$estimate, Xu_val, 
+                              Xv_val, Y_val, m = m, nu = 0)
+}
+
+plot(valid_err ~ nu_seq,
+     type = "b", log = "x",
+     pch  = 16, cex = 0.8,
+     xlab = expression(nu),
+     ylab = "Validation error",
+     main = "Validation error vs regularisation",
+     asp  = 1)
+# To show optimal choice
+nu_chosen = nu_seq[which.min(valid_err)]
+abline(v = nu_chosen, lty = 2, col = "red")
+points(nu_chosen, min(val_errors), pch = 16, col = "red", cex = 1.2)
+```
+
+```{r, echo = TRUE, warning = FALSE, message = FALSE}
+# Refit on full training data with chosen nu
+# Should I now fit on all of the data? As it has already seen validation set?
+set.seed(2026)
+theta_init = runif(n_params, -1, 1)
+res_final = nlm(function(theta) forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_chosen), 
+                theta_init, iterlim = 1000)
 ```
 
 ## 1(i) Response Curves
