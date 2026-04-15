@@ -200,22 +200,19 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
 ```{r 1h-validation, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Validation error against regularisation parameter $\\nu$ across 20 candidate values on a log scale, where the red point and dashed line indicate the optimal $\\nu$ selected by minimising validation error."}
 # No k-fold cross validation?
 set.seed(2026)
+N = ncol(Xu) #total number of runners
+train_idx = sample(1:N, 0.8*N) # ensures random
+valid_idx = (1:N)[-train_idx] # 1 to N exlcuding training
+##training data on left of ; validation on right
+Xu_train = Xu[, train_idx]; Xu_val = Xu[, valid_idx]
+Xv_train = Xv[, train_idx]; Xv_val = Xv[, valid_idx]
+Y_train = Y[, train_idx]; Y_val = Y[, valid_idx]
+
+n_val = 20 # number of nus to try
+nu_seq = exp(seq(-5,3,length = n_val))
+
+valid_err = numeric(n_val) # Storage
 if (!file.exists("validation_results.RData")) {
-  N = ncol(Xu) #total number of runners
-  train_idx = sample(1:N, 0.8*N) # ensures random
-  valid_idx = (1:N)[-train_idx] # 1 to N exlcuding training
-  ##training data on left of ; validation on right
-  Xu_train = Xu[, train_idx]; Xu_val = Xu[, valid_idx]
-  Xv_train = Xv[, train_idx]; Xv_val = Xv[, valid_idx]
-  Y_train = Y[, train_idx]; Y_val = Y[, valid_idx]
-  
-  n_val = 20 # number of nus to try
-  nu_seq = exp(seq(-5,3,length = n_val))
-  
-  valid_err = numeric(n_val) # Storage
-  m = 4 # given
-  num_params = 40 # proven in f
-  
   #Validation analysis
   for(v in 1:n_val){
     theta_init = runif(num_params, -1, 1)
