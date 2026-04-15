@@ -163,18 +163,18 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
   #hidden layer 1 for hemisphere u (m nodes, pu inps)
   W1u = matrix(theta[idx:(idx + m*pu - 1)], nrow = m, ncol = pu)
   idx = idx + m*pu #pushes the index value forward 
-  b1u = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)    
+  b1u = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)
+  idx = idx + m
+  #hidden layer 1 for hemisphere v (m nodes, pv inps)
+  W1v = matrix(theta[idx:(idx + m*pv - 1)], nrow = m, ncol = pv)
+  idx = idx + m*pv
+  b1v = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)
   idx = idx + m
   #hidden layer 2 (1 node, m inps)
   W2u = matrix(theta[idx:(idx + 1*m - 1)], nrow = 1, ncol = m)
   idx = idx + 1*m
   b2u = matrix(theta[idx:(idx + 1 - 1)], nrow = 1, ncol = 1)
   idx = idx + 1
-  #hidden layer 1 for hemisphere v (m nodes, pv inps)
-  W1v = matrix(theta[idx:(idx + m*pv - 1)], nrow = m, ncol = pv)
-  idx = idx + m*pv
-  b1v = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)
-  idx = idx + m
   #hidden layer 2 (1 node, m inps)
   W2v = matrix(theta[idx:(idx + 1*m - 1)], nrow = 1, ncol = m)
   idx = idx + 1*m
@@ -226,7 +226,7 @@ Y_train = Y[, train_idx]; Y_val = Y[, valid_idx]
 n_val = 20 # number of nus to try
 nu_seq = exp(seq(-5,3,length = n_val))
 
-valid_err = as.numeric(n_val) # Storage
+valid_err = numeric(n_val) # Storage
 m = 4 # given
 num_params = 40 # proven in f
 
@@ -251,14 +251,14 @@ plot(valid_err ~ nu_seq,
 # To show optimal choice
 nu_chosen = nu_seq[which.min(valid_err)]
 abline(v = nu_chosen, lty = 2, col = "red")
-points(nu_chosen, min(val_errors), pch = 16, col = "red", cex = 1.2)
+points(nu_chosen, min(valid_err), pch = 16, col = "red", cex = 1.2)
 ```
 
 ```{r, echo = TRUE, warning = FALSE, message = FALSE}
 # Refit on full training data with chosen nu
 # Should I now fit on all of the data? As it has already seen validation set?
 set.seed(2026)
-theta_init = runif(n_params, -1, 1)
+theta_init = runif(num_params, -1, 1)
 res_final = nlm(function(theta) forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_chosen), 
                 theta_init, iterlim = 1000)
 ```
