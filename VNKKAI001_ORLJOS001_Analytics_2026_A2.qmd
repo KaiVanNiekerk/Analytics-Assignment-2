@@ -274,7 +274,7 @@ p_female = forward_pass(theta = res_final$estimate, Xu = Xu_female, Xv = Xv_dumm
 p_male = forward_pass(theta = res_final$estimate, Xu = Xu_male, Xv = Xv_dummy,
                         m = 4, nu = 0, return_probs = TRUE)
 #need to extract the pr of bombing for both males and females 
-prob_bomb_female = p_female[1, ]; prob_bomb_male   = p_male[1, ]
+prob_bomb_female = p_female[1, ]; prob_bomb_male = p_male[1, ]
 #side by side plot formatting 
 par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
 #female response curve
