@@ -274,7 +274,7 @@ if (!file.exists("validation_results.RData")) {
 }
 plot(valid_err ~ nu_seq,type = "b", log = "x", pch  = 16, cex = 0.8,
      xlab = expression(nu), ylab = "Validation error",
-     main = "Validation error vs regularisation.", asp  = 1)
+     main = "Validation error vs regularisation.")
 # To show optimal choice
 abline(v = nu_chosen, lty = 2, col = "red")
 points(nu_chosen, min(valid_err), pch = 16, col = "red", cex = 1.2)
