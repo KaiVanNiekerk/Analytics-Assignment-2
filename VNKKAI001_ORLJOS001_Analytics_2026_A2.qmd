@@ -282,12 +282,17 @@ plot(valid_err ~ nu_seq,type = "b", log = "x", pch  = 16, cex = 0.8,
 # To show optimal choice
 abline(v = nu_chosen, lty = 2, col = "red")
 points(nu_chosen, min(valid_err), pch = 16, col = "red", cex = 1.2)
+text(x = nu_chosen, y = min(valid_err), 
+     labels = bquote(nu == .(round(nu_chosen, 4))),
+     pos = 4, col = "red", cex = 0.8)
 
 # Refit on all available data with chosen nu
 res_final = nlm(function(theta) 
   forward_pass(theta, Xu, Xv, Y, m = m, nu = nu_chosen),
   theta_init, iterlim = 1000)
 ```
+
+The validation curve shown in @fig-1h-validation shows a clear U shaped pattern. Small values for $\nu$ result in high validation error owing to over-fitting and thus shows high variance. Large values for $\nu$ result in high validation errors owing to under-fitting by over penalising the weights thus resulting in high bias. As $\nu$ increases we continue to increase error to the upper bound of the mean model baseline which is shown by the line plateauing to the far right. The optimal regularisation level, $\nu$ = 0.1956, is selected at the minimum validation error (indicated by the red dashed line), achieving the best bias-variance trade-off.
 
 ## 1(i) Response Curves
 
