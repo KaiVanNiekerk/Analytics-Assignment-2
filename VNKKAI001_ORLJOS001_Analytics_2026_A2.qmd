@@ -290,7 +290,7 @@ res_final = nlm(function(theta)
 
 ## 1(i) Response Curves
 
-```{r 1i-response-curves, echo=TRUE, fig.width=8, fig.height=4, fig.show='hold', fig.cap="Response curves indicating the predicted probability of bombing across different levels of Fluid and Carbohydrate intake, with an AveSpeed of 12km/h. Hot pink indicates a high probability of bombing, while cyan indicates a low probability."}
+```{r fig-1i-response-curves, echo=TRUE, fig.width=8, fig.height=4, fig.show='hold', fig.cap="Response curves indicating the predicted probability of bombing across different levels of Fluid and Carbohydrate intake, with an AveSpeed of 12km/h. Hot pink indicates a high probability of bombing, while cyan indicates a low probability."}
 
 color.gradient = function(x, colors=c('cyan2','black','hotpink'), colsteps=50){
   colpal = colorRampPalette(colors)
@@ -345,5 +345,9 @@ par(mfrow = c(1, 1))
 ```
 
 ## 1(j) Interpretation and Nutrition Advice
+
+As seen in @fig-1i-response-curves, the response curves display a clear, non-linear decision boundary for both male and female runners. The cyan regions highlight the optimal nutrition strategies to minimize the likelihood of hitting the wall for an athlete targeting a 12 km/h pace. To safely maintain this pace, male runners should be advised to consume between 50 and 90 g/h of carbohydrates and 0.6 to 1.8 L/h of fluid. Female runners have a wider safe zone, allowing for 40 to 90 g/h of carbohydrates and 0.5 to 2.0 L/h of fluid.
+
+Regarding the differential effect for sex, male athletes face a much stricter decision boundary and a smaller overall window for suitable fueling. This indicates that men must adhere to a highly precise nutrition strategy, whereas women can afford a slightly more relaxed approach provided they remain within their broader safe zone. Furthermore, the softer, less defined boundary for females at lower carbohydrate levels aligns with our exploratory data analysis. As seen in the grouped bar chart (@fig-1a-eda), female runners had a relatively even split between safe and bombed outcomes, whereas male runners experienced a significantly higher proportion of negative outcomes. This stark contrast drove the neural network to learn a much more aggressive and certain boundary for male failure.
 
 ## 1(k) Empirical Advantage of the Split-Brain Network
