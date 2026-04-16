@@ -167,6 +167,7 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE){
   
   #we evaluate each hemisphere separately as explicitly constructing 
   #the block-diagonal matrices from Q(d) would be computationally wasteful
+  
   #hidden layer 1 for hemisphere u (m nodes, pu inps)
   W1u = matrix(theta[idx:(idx + m*pu - 1)], nrow = m, ncol = pu)
   idx = idx + m*pu #pushes the index value forward 
@@ -179,13 +180,13 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE){
   b1v = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)
   idx = idx + m
   
-  #hidden layer 2 (1 node, m inps)
+  #hidden layer 2 for hemisphere u (1 node, m inps)
   W2u = matrix(theta[idx:(idx + 1*m - 1)], nrow = 1, ncol = m)
   idx = idx + 1*m
   b2u = matrix(theta[idx:(idx + 1 - 1)], nrow = 1, ncol = 1)
   idx = idx + 1
   
-  #hidden layer 2 (1 node, m inps)
+  #hidden layer 2 hemisphere v (1 node, m inps)
   W2v = matrix(theta[idx:(idx + 1*m - 1)], nrow = 1, ncol = m)
   idx = idx + 1*m
   b2v = matrix(theta[idx:(idx + 1 - 1)], nrow = 1, ncol = 1)
@@ -231,7 +232,6 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE){
 
 ```{r 1h-validation, echo=TRUE, fig.width=4, fig.height=4, fig.show='hold', fig.cap="Validation error against regularisation parameter $\\nu$ across 20 candidate values on a log scale, where the red point and dashed line indicate the optimal $\\nu$ selected by minimising validation error."}
 
-# No k-fold cross validation?
 set.seed(2026)
 N = ncol(Xu) #total number of runners
 train_idx = sample(1:N, 0.8*N)
@@ -252,9 +252,10 @@ m = 4
 num_params = 40 
 
 if (!file.exists("validation_results.RData")) {
+  
   #Validation analysis
+  theta_init = runif(num_params, -1, 1)
   for(v in 1:n_val){
-    theta_init = runif(num_params, -1, 1)
     
     # Train model
     res = nlm(function(theta) 
@@ -265,26 +266,28 @@ if (!file.exists("validation_results.RData")) {
     valid_err[v] = forward_pass(res$estimate, Xu_val, 
                                 Xv_val, Y_val, m = m, nu = 0)
   }
+  
   nu_chosen = nu_seq[which.min(valid_err)] # Optimal
+  
   # Save to file so we dont have to retrain
   save(valid_err, nu_seq, nu_chosen, Xu_train, Xv_train, Y_train, 
        Xu_val, Xv_val, Y_val, file = "validation_results.RData")
-}else{
-  load("validation_results.RData")
-}
+  
+}else{load("validation_results.RData")}
+
 plot(valid_err ~ nu_seq,type = "b", log = "x", pch  = 16, cex = 0.8,
      xlab = expression(nu), ylab = "Validation error",
      main = "Validation error vs regularisation.")
+
 # To show optimal choice
 abline(v = nu_chosen, lty = 2, col = "red")
 points(nu_chosen, min(valid_err), pch = 16, col = "red", cex = 1.2)
 
-# Refit on full training data with chosen nu
-# Should I now fit on all of the data? As it has already seen validation set?
+# Refit on all available data with chosen nu
 set.seed(2026)
 theta_init = runif(num_params, -1, 1)
 res_final = nlm(function(theta) 
-  forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_chosen),
+  forward_pass(theta, Xu, Xv, Y, m = m, nu = nu_chosen),
   theta_init, iterlim = 1000)
 ```
 
