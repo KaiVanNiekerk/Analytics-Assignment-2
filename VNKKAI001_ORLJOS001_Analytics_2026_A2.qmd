@@ -21,24 +21,31 @@ set.seed(2026)
 ## 1(a) Exploratory Data Analysis
 
 ```{r fig-1a-eda, echo=TRUE, fig.width=5, fig.height=5, fig.cap="Boxplots and a grouped bar chart illustrating the overlapping distributions of demographic and nutritional features across runners who hit the wall ('Bombed') versus those who successfully maintained their pace ('Safe')."}
+
 df = read.table("HittingTheWall_2026.txt", header = TRUE)
+
 #grid setup and its margins 
 par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
+
 #boxplots for each of our continuous variables 
 boxplot(AveSpeed ~ Bombed, data = df, col = c("steelblue", "red"),
         main = "Speed by outcome.", ylab = "Speed (km/h)",
         xlab = "", names = c("Safe", "Bombed"))
+
 boxplot(Fluid ~ Bombed, data = df, col = c("steelblue", "red"),
         main = "Fluid by outcome.", ylab = "Fluid (L/h)", 
         xlab = "", names = c("Safe", "Bombed"))
+
 boxplot(Carbs ~ Bombed, data = df, col = c("steelblue", "red"),
         main = "Carbs by outcome.", ylab = "Carbs (g/h)", 
         xlab = "", names = c("Safe", "Bombed"))
+
 #tabled counts of sex and related outcomes for our barplot 
 sex_outcome_counts = table(df$Bombed, df$Sex)
 barplot(sex_outcome_counts, beside = TRUE, col = c("steelblue", "red"),
         main = "Outcome by sex.", xlab = "", 
         ylab = "Frequency", names.arg = c("Female", "Male"))
+
 #need to reset for future plots 
 par(mfrow = c(1, 1))
 ```
@@ -66,9 +73,14 @@ While mathematically identical, Equation 2 is the preferred function to evaluate
 ## 1(c) Softmax Matrix Evaluation Function
 
 ```{r 1c-softmax, echo=TRUE}
+
 softmax <- function(Z){
-  ZminusMax = apply(Z, 2, function(col) col - max(col)) # Find Z - Zstar
-  E = exp(ZminusMax) # e^(Z - Zstar)
+  
+  # Find Z - Zstar
+  ZminusMax = apply(Z, 2, function(col) col - max(col)) 
+  
+  # e^(Z - Zstar)
+  E = exp(ZminusMax) 
   # e^(Z - Zstar) / (sum(e^(Z- Zstar)))
   ans = apply(E, 2, function(col) col / sum(col))
   return(ans)
@@ -121,9 +133,11 @@ The fact that we can display the split brain neural network with the normal neur
 ## 1(e) Input and Output Matrices Configuration
 
 ```{r 1e-matrices, echo=TRUE}
+
 # Input matrices
 Xu = t(as.matrix(df[, c("Sex", "AveSpeed")])) # 2 x N
 Xv = t(as.matrix(df[, c("Carbs", "Fluid")])) # 2 x N
+
 # Output matrix (2 x N)
 Y = rbind(as.numeric(df$Bombed == TRUE), as.numeric(df$Bombed == FALSE))
 ```
@@ -140,6 +154,7 @@ $$ Therefore, the network contains a total of 40 trainable parameters (28 weight
 ## 1(g) Forward Pass Implementation 
 
 ```{r 1g-forward-pass, echo=TRUE}
+
 forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
   #our specified dimensions 
   pu = nrow(Xu) # number of demographic inps
@@ -147,6 +162,7 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
   N = ncol(Xu) #total number of runners 
   q = 2 #number of output classes 
   idx = 1 #to iterate through our flattened vector theta 
+  
   #we evaluate each hemisphere separately as explicitly constructing 
   #the block-diagonal matrices from Q(d) would be computationally wasteful
   #hidden layer 1 for hemisphere u (m nodes, pu inps)
@@ -154,40 +170,55 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
   idx = idx + m*pu #pushes the index value forward 
   b1u = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)
   idx = idx + m
+  
   #hidden layer 1 for hemisphere v (m nodes, pv inps)
   W1v = matrix(theta[idx:(idx + m*pv - 1)], nrow = m, ncol = pv)
   idx = idx + m*pv
   b1v = matrix(theta[idx:(idx + m - 1)], nrow = m, ncol = 1)
   idx = idx + m
+  
   #hidden layer 2 (1 node, m inps)
   W2u = matrix(theta[idx:(idx + 1*m - 1)], nrow = 1, ncol = m)
   idx = idx + 1*m
   b2u = matrix(theta[idx:(idx + 1 - 1)], nrow = 1, ncol = 1)
   idx = idx + 1
+  
   #hidden layer 2 (1 node, m inps)
   W2v = matrix(theta[idx:(idx + 1*m - 1)], nrow = 1, ncol = m)
   idx = idx + 1*m
   b2v = matrix(theta[idx:(idx + 1 - 1)], nrow = 1, ncol = 1)
   idx = idx + 1
+  
   #output layer (q nodes, 2 inps)
   W3 = matrix(theta[idx:(idx + q*2 - 1)], nrow = q, ncol = 2)
   idx = idx + q*2
   b3 = matrix(theta[idx:(idx + q - 1)], nrow = q, ncol = 1)
+  
   #our forward pass eval for both hemispheres for layer 1
   #as.vector for efficiency over use of vector of ones 
-  A1u = tanh(W1u %*% Xu + as.vector(b1u));A1v = tanh(W1v %*% Xv + as.vector(b1v))
+  A1u = tanh(W1u %*% Xu + as.vector(b1u))
+  A1v = tanh(W1v %*% Xv + as.vector(b1v))
+  
   #layer 2's forward pass 
-  A2u = tanh(W2u %*% A1u + as.vector(b2u));A2v = tanh(W2v %*% A1v + as.vector(b2v))
+  A2u = tanh(W2u %*% A1u + as.vector(b2u))
+  A2v = tanh(W2v %*% A1v + as.vector(b2v))
+  
   #combining our results from layer 2's activation outputs 
   A2 = rbind(A2u, A2v)
+  
   #output eval using our softmax implementation
-  Z3 = W3 %*% A2 + as.vector(b3); P = softmax(Z3)
+  Z3 = W3 %*% A2 + as.vector(b3) 
+  P = softmax(Z3)
+  
   #only used if needed for our response curve plots 
-  if (return_probs){return(P)}
+  if(return_probs){return(P)}
+  
   #calc the avg CEL for all runners, 1e-15 added to prevent log(0) errors 
   cross_entropy = -sum(Y * log(P + 1e-15)) / N
+  
   #L2 norm implementation to constrain all our weights 
   L2_penalty = sum(W1u^2) + sum(W1v^2) + sum(W2u^2) + sum(W2v^2) + sum(W3^2)
+  
   #the combined objective function with the L2 constraint, set nu to 0 for cv 
   obj_func = cross_entropy + (nu / N) * L2_penalty
   return(obj_func)
@@ -197,23 +228,32 @@ forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
 ## 1(h) Validation Analysis and Regularization
 
 ```{r 1h-validation, echo=TRUE, fig.width=4, fig.height=4, fig.show='hold', fig.cap="Validation error against regularisation parameter $\\nu$ across 20 candidate values on a log scale, where the red point and dashed line indicate the optimal $\\nu$ selected by minimising validation error."}
+
 # No k-fold cross validation?
 set.seed(2026)
 N = ncol(Xu) #total number of runners
-train_idx = sample(1:N, 0.8*N); valid_idx = (1:N)[-train_idx] 
+train_idx = sample(1:N, 0.8*N)
+valid_idx = (1:N)[-train_idx] 
+
 ##training data on left of ; validation on right
 Xu_train = Xu[, train_idx]; Xu_val = Xu[, valid_idx]
 Xv_train = Xv[, train_idx]; Xv_val = Xv[, valid_idx]
 Y_train = Y[, train_idx]; Y_val = Y[, valid_idx]
+
 # number of nus to try
-n_val = 20; nu_seq = exp(seq(-5,3,length = n_val))
+n_val = 20
+nu_seq = exp(seq(-5,3,length = n_val))
+
 # Storage
 valid_err = numeric(n_val) 
-m = 4 ; num_params = 40 
+m = 4 
+num_params = 40 
+
 if (!file.exists("validation_results.RData")) {
   #Validation analysis
   for(v in 1:n_val){
     theta_init = runif(num_params, -1, 1)
+    
     # Train model
     res = nlm(function(theta) 
       forward_pass(theta, Xu_train, Xv_train, Y_train, 
@@ -254,39 +294,50 @@ color.gradient = function(x, colors=c('cyan2','black','hotpink'), colsteps=50){
   colpal = colorRampPalette(colors)
   return(colpal(colsteps)[findInterval(x, seq(min(x), max(x), length=colsteps))])
 }
+
 #setting up the grid
 M = 100
 carbs_seq = seq(min(df$Carbs), max(df$Carbs), length.out = M)
 fluid_seq = seq(min(df$Fluid), max(df$Fluid), length.out = M)
+
 #creating the actual grid 
 grid_carbs = rep(carbs_seq, M); grid_fluid = rep(fluid_seq, each = M)
+
 #the speed the runner is aiming to maintain 
 target_speed = 12
+
 #creating dummy matrix for hemisphere v for both sexes 
 Xv_dummy = rbind(Carbs = grid_carbs, Fluid = grid_fluid)
 #creating dummy matrix for hemisphere u (female)
 Xu_female = rbind(Sex = rep(0, M^2), AveSpeed = rep(target_speed, M^2))
 #creating dummy matrix for hemisphere u (male)
 Xu_male = rbind(Sex = rep(1, M^2), AveSpeed = rep(target_speed, M^2))
+
 #we need to get our predicted response for both male and female runners 
 p_female = forward_pass(theta = res_final$estimate, Xu = Xu_female, Xv = Xv_dummy,
                         m = 4, nu = 0, return_probs = TRUE)
 p_male = forward_pass(theta = res_final$estimate, Xu = Xu_male, Xv = Xv_dummy,
                         m = 4, nu = 0, return_probs = TRUE)
+
 #need to extract the pr of bombing for both males and females 
-prob_bomb_female = p_female[1, ]; prob_bomb_male = p_male[1, ]
+prob_bomb_female = p_female[1, ]
+prob_bomb_male = p_male[1, ]
+
 #side by side plot formatting 
 par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+
 #female response curve
 plot(grid_fluid ~ grid_carbs, pch = 16, cex = 0.5,
      col = color.gradient(prob_bomb_female), 
      main = "Probability of bombing (Female).",
      xlab = "Carbs (g/h)", ylab = "Fluid (L/h)")
+
 #male response curve 
 plot(grid_fluid ~ grid_carbs, pch = 16, cex = 0.5,
      col = color.gradient(prob_bomb_male),
      main = "Probability of bombing (Male).",
      xlab = "Carbs (g/h)", ylab = "Fluid (L/h)")
+
 #reset plot format specifiers 
 par(mfrow = c(1, 1))
 ```
