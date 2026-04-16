@@ -81,6 +81,7 @@ softmax <- function(Z){
   
   # e^(Z - Zstar)
   E = exp(ZminusMax) 
+  
   # e^(Z - Zstar) / (sum(e^(Z- Zstar)))
   ans = apply(E, 2, function(col) col / sum(col))
   return(ans)
@@ -155,7 +156,8 @@ $$ Therefore, the network contains a total of 40 trainable parameters (28 weight
 
 ```{r 1g-forward-pass, echo=TRUE}
 
-forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE) {
+forward_pass = function(theta, Xu, Xv, Y = NULL, m, nu, return_probs = FALSE){
+  
   #our specified dimensions 
   pu = nrow(Xu) # number of demographic inps
   pv = nrow(Xv) #number of nutritional inps
