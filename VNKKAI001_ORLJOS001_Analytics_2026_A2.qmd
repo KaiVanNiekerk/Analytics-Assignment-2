@@ -15,6 +15,7 @@ execute:
 #| include: false
 
 library(colorspace)
+library(knitr)
 set.seed(2026)
 ```
 
@@ -410,6 +411,7 @@ forward_pass_normal = function(theta, X, Y = NULL, d, nu){
 ```{r, echo = FALSE , message = FALSE, error = FALSE}
 d_normal = c(8, 2) # Dimensions for hidden layers
 p_normal = nrow(X)
+q = 2 
 # Calculate num params
 num_params_normal = d_normal[1]*p_normal + 
   d_normal[1] + d_normal[2]*d_normal[1] + d_normal[2] + q*d_normal[2] + q
@@ -422,15 +424,25 @@ X_train = X[, train_idx]
 X_val = X[, valid_idx]
 
 # Final fit for normal nn model
-res_normal = nlm(function(theta)
+if(!file.exists("comparison_results.RData")){
+  
+  res_split = nlm(function(theta)
+    forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_chosen),
+    theta_init, iterlim = 1000)
+  
+  res_normal = nlm(function(theta)
     forward_pass_normal(theta, X_train, Y_train, d = d_normal, nu = nu_chosen),
     theta_init_std, iterlim = 1000)
+  
+  save(res_split, res_normal, file = "comparison_results.RData")
+  
+}else{load("comparison_results.RData")}
 
-valid_err_split = forward_pass(res_final$estimate, 
+valid_err_split = forward_pass(res_split$estimate, 
                                Xu_val, Xv_val, Y_val, 
                                 m = 4, nu = 0)
 
-valid_err_normal = forward_pass(res_normal$estimate, 
+valid_err_normal = forward_pass_normal(res_normal$estimate, 
                                X_val, Y_val, 
                                 d = d_normal, nu = 0)
 
@@ -439,7 +451,7 @@ comparison = data.frame("Split brain" = valid_err_split,
 
 ```
 
-```{r tbl-1k-comparison, echo = FALSE, message = FALSE, error = FALSE, tbl-cap = "Validation errors on the validation set for the split-brain (2m, 2) and standard (8, 2) network, both evaluated at the optimal regularisation level $\nu = 0.1956$."}
+```{r tbl-1k-comparison, echo = FALSE, message = FALSE, error = FALSE}
 
-kable(comparison, caption = "Validation error comparison between Normal Neural Network and a Split brain network")
+kable(comparison, caption = "Validation errors on the validation set for the split-brain (2m, 2) and standard (8, 2) network, both evaluated at the optimal regularisation level $\\nu = 0.1956$.")
 ```
