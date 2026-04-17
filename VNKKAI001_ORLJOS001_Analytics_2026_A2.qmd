@@ -417,8 +417,6 @@ num_params_normal = d_normal[1]*p_normal +
 # random initialise all weights
 set.seed(2026)
 theta_init_normal = runif(num_params_normal, -1, 1)
-set.seed(2026)
-theta_init_split = runif(40, -1, 1)
 
 # Training split (same indices as before)
 X_train = X[, train_idx]
@@ -428,7 +426,7 @@ X_val = X[, valid_idx]
 #if(!file.exists("comparison_results.RData")){
 res_split = nlm(function(theta)
   forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_chosen),
-  theta_init_split, iterlim = 1000)
+  theta_init, iterlim = 1000)
 
 res_normal = nlm(function(theta)
   forward_pass_normal(theta, X_train, Y_train, d = d_normal, nu = nu_chosen),
