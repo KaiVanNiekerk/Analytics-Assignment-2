@@ -422,18 +422,29 @@ theta_init_normal = runif(num_params_normal, -1, 1)
 X_train = X[, train_idx]
 X_val = X[, valid_idx]
 
-# Final fit for normal nn model
-#if(!file.exists("comparison_results.RData")){
+if(!file.exists("standard_validation_results.RData")){
+  
+  # Validation loop for standard NN
+  valid_err_normal_seq = numeric(n_val)
+  for(v in 1:n_val){
+    res = nlm(function(theta)
+      forward_pass_normal(theta, X_train, Y_train, d = d_normal, nu = nu_seq[v]),
+      theta_init_normal, iterlim = 1000)
+    valid_err_normal_seq[v] = forward_pass_normal(res$estimate, X_val, Y_val,                                                d = d_normal, nu = 0)
+  }
+  nu_chosen_normal = nu_seq[which.min(valid_err_normal_seq)]
+  
+  save(valid_err_normal_seq, nu_chosen_normal, file = "standard_validation_results.RData")
+  
+}else{load("standard_validation_results.RData")}
+
 res_split = nlm(function(theta)
   forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_chosen),
   theta_init, iterlim = 1000)
 
 res_normal = nlm(function(theta)
-  forward_pass_normal(theta, X_train, Y_train, d = d_normal, nu = nu_chosen),
+  forward_pass_normal(theta, X_train, Y_train, d = d_normal, nu = nu_chosen_normal),
   theta_init_normal, iterlim = 1000)
-  
-  # save(res_split, res_normal, file = "comparison_results.RData")
-#}else{load("comparison_results.RData")}
 
 valid_err_split = forward_pass(res_split$estimate, 
                                Xu_val, Xv_val, Y_val, 
@@ -449,7 +460,7 @@ comparison = data.frame("Split brain" = valid_err_split,
 ```
 
 ```{r tbl-1k-comparison, echo = FALSE, message = FALSE, error = FALSE}
-#| tbl-cap: "Validation errors on the validation set for the split-brain (2m, 2) and standard (8, 2) network, both evaluated at the split-brain optimal regularisation level."
+#| tbl-cap: "Validation errors on the validation set for the split-brain (2m, 2) and standard (8, 2) network, both evaluated at their own optimal regularisation level."
 
 kable(comparison , format = "markdown")
 ```
@@ -457,3 +468,5 @@ kable(comparison , format = "markdown")
 As seen in @tbl-1k-comparison, the standard $(8, 2)$ neural network (NN) outperforms the $(2m, 2)$ split-brain network by producing a lower validation error. Both models were trained on the same 80% of data and validated on the other 20%. This suggests that there is no empirical advantage to the split-brain architecture. Our standard NN has an advantage in having a larger number of parameters of 64 versus the 40 in the split-brain. Notably, our standard NN was trained at the optimal $\nu$ for the split-brain network which is not necessarily its own optimal, yet it still outperforms the split-brain. Owing to this difference already being significant we did not deem it necessary to find the optimal $\nu$ for the standard NN as it would only produce a bigger gap.
 
 The standard NN is strictly a more general model, as it allows for full feature interaction. It gives the optimizer full freedom to determine if such interactions are important. If there was indeed no meaningful interaction between the two groups as assumed by the split-brain network, our standard NN would simply learn this and assign near-zero weights across those connections. The fact that it out performs the split-brain NN suggests that the cross hemisphere interactions are present and valuable. The split-brain discarded this possibility by enforcing independence between the groups $X^u$ and $X^v$. Thus it discarded important interaction information and produced a poorer model for predicting whether a runner would "hit the wall."
+
+As seen in @tbl-1k-comparison, the $(2m, 2)$ split-brain neural network slightly outperforms the standard $(2m, 2)$ neural network (NN) by producing a lower validation error. Both models were trained on the same 80% of data and validated on the other 20%. This suggests that there is a minor empirical advantage to the split-brain architecture. Our standard NN has an advantage in having a larger number of parameters of 64 versus the 40 in the split-brain. Notably, our standard NN was trained at the optimal $\nu$ for the split-brain network which is not necessarily its own optimal, yet it still outperforms the split-brain. Owing to this difference already being significant we did not deem it necessary to find the optimal $\nu$ for the standard NN as it would only produce a bigger gap.
