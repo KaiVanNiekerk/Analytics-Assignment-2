@@ -53,9 +53,9 @@ par(mfrow = c(1, 1))
 
 As seen in @fig-1a-eda, there is significant overlap between the explanatory variables and the runner outcomes, suggesting a highly complex, non-linear decision boundary.
 
-Analyzing the variables individually, average speed displays almost identical interquartile ranges and medians across both classes, implying it is a poor standalone indicator of whether a runner will hit the wall. While fluid and carbohydrate intake show a visible trend, where better-fueled and hydrated runners are less likely to bomb, substantial overlap remains in their interquartile ranges, confirming these features are also not linearly separable. Finally, when considering a runner's sex, there is no definitive boundary that dictates an outcome. However, there is a notably larger proportion of males who bomb compared to those who do not, even though both sexes experience a high frequency of negative outcomes.
+Analysing the variables individually, average speed displays almost identical interquartile ranges and medians across both classes, implying it is a poor standalone indicator of whether a runner will hit the wall. While fluid and carbohydrate intake show a visible trend, where better-fuelled and hydrated runners are less likely to bomb, substantial overlap remains in their interquartile ranges, confirming these features are also not linearly separable. Finally, when considering a runner's sex, there is no definitive boundary that dictates an outcome. However, there is a notably larger proportion of males who bomb compared to those who do not, even though both sexes experience a high frequency of negative outcomes.
 
-Ultimately, because no individual variable provides a clear linear separation, utilizing non-linear machinery such as a neural network is appropriate and necessary for this problem.
+Ultimately, because no individual variable provides a clear linear separation, utilising non-linear machinery such as a neural network is appropriate and necessary for this problem.
 
 ## 1(b) Softmax Activation Function Derivation
 
@@ -293,7 +293,7 @@ res_final = nlm(function(theta)
   theta_init, iterlim = 1000)
 ```
 
-The validation curve shown in @fig-1h-validation shows a clear U shaped pattern. Small values for $\nu$ result in high validation error owing to over-fitting and thus showing high variance. Large values for $\nu$ result in high validation errors owing to under-fitting by over penalising the weights thus resulting in high bias. As $\nu$ increases we continue to increase error to the upper bound of the mean model baseline which is shown by the line plateauing to the far right. The optimal regularisation level, $\nu =$ 0.1956, is selected at the minimum validation error (indicated by the red dashed line), achieving the best bias-variance trade-off.
+The validation curve shown in @fig-1h-validation shows a clear U-shaped pattern. Small values for $\nu$ result in high validation error owing to over-fitting and thus showing high variance. Large values for $\nu$ result in high validation errors owing to under-fitting by over-penalising the weights thus resulting in high bias. As $\nu$ increases we continue to increase error to the upper bound of the mean model baseline which is shown by the line plateauing to the far right. The optimal regularisation level, $\nu =$ `r round(nu_chosen, 4)`, is selected at the minimum validation error (indicated by the red dashed line), achieving the best bias-variance trade-off.
 
 ## 1(i) Response Curves
 
@@ -357,7 +357,7 @@ As seen in @fig-1i-response-curves, the response curves display a clear, non-lin
 
 Notably, both plots feature a secondary safe zone on the far left at extremely low carbohydrate levels (\< 30 g/h) combined with high fluid intake. This is a mathematical artifact of the neural network extrapolating into a region with little to no training data, rather than a physiologically viable nutrition strategy.
 
-Regarding the differential effect for sex, male athletes face a slightly stricter decision boundary and thus a smaller overall window for suitable fueling. This indicates that men must adhere to a highly precise nutrition strategy, whereas women can afford a slightly more relaxed approach provided they remain within their broader safe zone.
+Regarding the differential effect for sex, male athletes face a slightly stricter decision boundary and thus a smaller overall window for suitable fuelling. This indicates that men must adhere to a highly precise nutrition strategy, whereas women can afford a slightly more relaxed approach provided they remain within their broader safe zone.
 
 ## 1(k) Empirical Advantage of the Split-Brain Network
 
@@ -417,26 +417,26 @@ num_params_normal = d_normal[1]*p_normal +
   d_normal[1] + d_normal[2]*d_normal[1] + d_normal[2] + q*d_normal[2] + q
 # random initialise all weights
 set.seed(2026)
-theta_init_std = runif(num_params_normal, -1, 1)
+theta_init_normal = runif(num_params_normal, -1, 1)
+set.seed(2026)
+theta_init_split = runif(40, -1, 1)
 
 # Training split (same indices as before)
 X_train = X[, train_idx]
 X_val = X[, valid_idx]
 
 # Final fit for normal nn model
-if(!file.exists("comparison_results.RData")){
+#if(!file.exists("comparison_results.RData")){
+res_split = nlm(function(theta)
+  forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_chosen),
+  theta_init_split, iterlim = 1000)
+
+res_normal = nlm(function(theta)
+  forward_pass_normal(theta, X_train, Y_train, d = d_normal, nu = nu_chosen),
+  theta_init_normal, iterlim = 1000)
   
-  res_split = nlm(function(theta)
-    forward_pass(theta, Xu_train, Xv_train, Y_train, m = m, nu = nu_chosen),
-    theta_init, iterlim = 1000)
-  
-  res_normal = nlm(function(theta)
-    forward_pass_normal(theta, X_train, Y_train, d = d_normal, nu = nu_chosen),
-    theta_init_std, iterlim = 1000)
-  
-  save(res_split, res_normal, file = "comparison_results.RData")
-  
-}else{load("comparison_results.RData")}
+  # save(res_split, res_normal, file = "comparison_results.RData")
+#}else{load("comparison_results.RData")}
 
 valid_err_split = forward_pass(res_split$estimate, 
                                Xu_val, Xv_val, Y_val, 
@@ -453,5 +453,9 @@ comparison = data.frame("Split brain" = valid_err_split,
 
 ```{r tbl-1k-comparison, echo = FALSE, message = FALSE, error = FALSE}
 
-kable(comparison, caption = "Validation errors on the validation set for the split-brain (2m, 2) and standard (8, 2) network, both evaluated at the optimal regularisation level $\\nu = 0.1956$.")
+kable(comparison, caption = paste0("Validation errors on the validation set for the split-brain (2m, 2) and standard (8, 2) network, both evaluated at the split-brain optimal regularisation level $\\nu$ = ", round(nu_chosen, 4), "."))
 ```
+
+As seen in @tbl-1k-comparison, the standard $(8, 2)$ neural network (NN) outperforms the $(2m, 2)$ split-brain network by producing a lower validation error. Both models were trained on the same 80% of data and validated on the other 20%. This suggests that there is no empirical advantage to the split-brain architecture. Our standard NN has an advantage in having a larger number of parameters of 64 versus the 40 in the split-brain. Notably, our standard NN was trained at the optimal $\nu$ for the split-brain network which is not necessarily its own optimal, yet it still outperforms the split-brain. Owing to this difference already being significant we did not deem it necessary to find the optimal $\nu$ for the standard NN as it would only produce a bigger gap.
+
+The standard NN is strictly a more general model, as it allows for full feature interaction. It gives the optimiser full freedom to determine if such interactions are important. If there was indeed no meaningful interaction between the two groups as assumed by the split-brain network, our standard NN would simply learn this and assign near-zero weights across those connections. The fact that it out performs the split-brain NN suggests that the cross hemisphere interactions are present and valuable. The split-brain discarded this possibility by enforcing independence between the groups $X^u$ and $X^v$. Thus it discarded important interaction information and produced a poorer model for predicting whether a runner would "hit the wall."
