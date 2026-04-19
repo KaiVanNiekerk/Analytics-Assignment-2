@@ -1,5 +1,5 @@
 ---
-title: "STA4026S Assignment 2: Neural Networks"
+title: ""
 author: "Kai Van Niekerk & Joshua Orelowitz"
 format: 
   pdf:
@@ -9,6 +9,47 @@ execute:
   warning: false
   message: false
 ---
+
+\begin{titlepage}
+\centering
+
+\vspace*{1.5cm}
+
+\includegraphics[width=0.22\textwidth]{UCT_logo.png}
+
+\vspace{1cm}
+
+{\Large \textbf{University of Cape Town}\par}
+
+\vspace{1.5cm}
+
+{\LARGE \textbf{STA4026Z Assignment 2\par}
+
+\vspace{0.8cm}
+
+{\large Neural Networks: Hitting the wall\par}
+
+\vspace{1.5cm}
+
+{\large
+\begin{tabular}{c}
+Joshua Orelowitz [ORLJOS001] \\
+Kai Van Nie Kerk [VNKKAI001]
+\end{tabular}
+\par}
+
+\vspace{1.2cm}
+
+{\large
+STA4026Z \\
+Analytics
+\par}
+
+\vspace{1.2cm}
+
+\end{titlepage}
+
+\setcounter{page}{1}
 
 ```{r setup, warning=FALSE}
 #| include: false
