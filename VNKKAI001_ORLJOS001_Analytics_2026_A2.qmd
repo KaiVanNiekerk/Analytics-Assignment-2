@@ -10,6 +10,7 @@ execute:
   message: false
 ---
 
+```{=tex}
 \begin{titlepage}
 \centering
 
@@ -23,7 +24,7 @@ execute:
 
 \vspace{1.5cm}
 
-{\LARGE \textbf{STA4026Z Assignment 2\par}
+{\LARGE \textbf{STA4026Z Assignment 2}\par}
 
 \vspace{0.8cm}
 
@@ -34,7 +35,7 @@ execute:
 {\large
 \begin{tabular}{c}
 Joshua Orelowitz [ORLJOS001] \\
-Kai Van Nie Kerk [VNKKAI001]
+Kai Van Niekerk [VNKKAI001]
 \end{tabular}
 \par}
 
@@ -48,7 +49,7 @@ Analytics
 \vspace{1.2cm}
 
 \end{titlepage}
-
+```
 \setcounter{page}{1}
 
 ```{r setup, warning=FALSE}
